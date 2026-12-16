@@ -72,8 +72,8 @@ sdist = true
 wheel = true
 
 [tool.wads.ci.publish]
-# Publishing a brand-new name is a deliberate act: flip to true for the first release.
-enabled = false
+# First release: 2026-12-16 (a second app, karaoke, installs it on the platform server).
+enabled = true
 
 [tool.wads.ci.env]
 required_envvars = []
