@@ -90,7 +90,9 @@ def _guard(call):
 
 
 def mk_router(
-    queue_factory: Callable[[], RunnerQueue], *, max_body_bytes: int = DFLT_MAX_BODY_BYTES
+    queue_factory: Callable[[], RunnerQueue],
+    *,
+    max_body_bytes: int = DFLT_MAX_BODY_BYTES,
 ) -> APIRouter:
     """The door's routes, without authentication (mount it under your own).
 
@@ -125,14 +127,18 @@ def mk_router(
 
     @router.post("/jobs/{id}/progress")
     def progress(id: str, report: ProgressReport) -> dict:
-        _guard(lambda: queue().progress(id, report.runner, report.text, report.fraction))
+        _guard(
+            lambda: queue().progress(id, report.runner, report.text, report.fraction)
+        )
         return {"ok": True}
 
     @router.post("/jobs/{id}/outputs/{name}")
     async def put_output(
         request: Request, id: str, name: str, runner: str = Query(pattern=NAME_PATTERN)
     ):
-        too_large = HTTPException(413, f"larger than {max_body_bytes / (1024 * 1024):g} MB")
+        too_large = HTTPException(
+            413, f"larger than {max_body_bytes / (1024 * 1024):g} MB"
+        )
         try:
             declared = int(request.headers.get("content-length") or 0)
         except ValueError:
@@ -178,7 +184,9 @@ def mk_door_app(
         max_body_bytes: The largest output blob accepted.
     """
     # No /docs or /openapi.json: the door is public, and nothing about it needs advertising.
-    app = FastAPI(title="enlace_runner door", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(
+        title="enlace_runner door", docs_url=None, redoc_url=None, openapi_url=None
+    )
 
     @app.middleware("http")
     async def authorized(request: Request, call_next):
@@ -192,7 +200,9 @@ def mk_door_app(
                 headers={"WWW-Authenticate": "Bearer"},
             )
         scheme, _, given = request.headers.get("authorization", "").partition(" ")
-        if scheme.lower() != "bearer" or not hmac.compare_digest(given.strip().encode(), expected.encode()):
+        if scheme.lower() != "bearer" or not hmac.compare_digest(
+            given.strip().encode(), expected.encode()
+        ):
             return JSONResponse(
                 {"detail": "bad or missing runner token"},
                 status_code=401,

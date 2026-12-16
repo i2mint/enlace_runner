@@ -125,7 +125,9 @@ class FlatFiles(MutableMapping):
 
     def __iter__(self) -> Iterator[str]:
         if self.folder.is_dir():
-            yield from (p.name for p in self.folder.iterdir() if not p.name.endswith(".tmp"))
+            yield from (
+                p.name for p in self.folder.iterdir() if not p.name.endswith(".tmp")
+            )
 
     def __len__(self) -> int:
         return sum(1 for _ in self)
@@ -248,7 +250,11 @@ class RunnerQueue:
         kinds = kinds if kinds is not None else (platforms or ())
         now = self.clock()
         last = self._get(f"{RUNNER_PREFIX}{runner}") or {}
-        busy_since = (last.get("busy_since") or now) if busy and last.get("busy") == busy else now
+        busy_since = (
+            (last.get("busy_since") or now)
+            if busy and last.get("busy") == busy
+            else now
+        )
         record = {
             "id": f"{RUNNER_PREFIX}{runner}",
             "runner": runner,
@@ -275,8 +281,13 @@ class RunnerQueue:
                 record = self._get(k[: -len(".json")])
                 if record is not None:
                     fresh = now - record.get("ts", 0) <= self.fresh_after
-                    stuck = bool(record.get("busy")) and now - (record.get("busy_since") or now) > self.max_run
-                    out.append({**record, "online": fresh and not stuck, "stuck": stuck})
+                    stuck = (
+                        bool(record.get("busy"))
+                        and now - (record.get("busy_since") or now) > self.max_run
+                    )
+                    out.append(
+                        {**record, "online": fresh and not stuck, "stuck": stuck}
+                    )
         return out
 
     def online(self, kind: str) -> bool:
@@ -325,9 +336,19 @@ class RunnerQueue:
     def _take_back(self, job: dict, why: str, now: float) -> None:
         """Requeue a claimed job, or fail it once it has been tried ``max_attempts`` times."""
         if job["attempts"] >= self.max_attempts:
-            job.update(status="error", claimed_by="", error=f"the runner {why} {job['attempts']} times; giving up")
+            job.update(
+                status="error",
+                claimed_by="",
+                error=f"the runner {why} {job['attempts']} times; giving up",
+            )
         else:
-            job.update(status="queued", claimed_by="", claimed_ts=0, queued_ts=now, error=f"the runner {why}; queued again")
+            job.update(
+                status="queued",
+                claimed_by="",
+                claimed_ts=0,
+                queued_ts=now,
+                error=f"the runner {why}; queued again",
+            )
         job["updated_ts"] = now
         self._save(job)
 
@@ -338,7 +359,11 @@ class RunnerQueue:
             if now - job.get("queued_ts", job["created_ts"]) <= self.max_wait:
                 return False
             hours = self.max_wait / 3600
-            job.update(status="error", error=f"no runner took it within {hours:g} hours", updated_ts=now)
+            job.update(
+                status="error",
+                error=f"no runner took it within {hours:g} hours",
+                updated_ts=now,
+            )
             self._save(job)
             return True
         if job["status"] != "claimed":
@@ -347,7 +372,13 @@ class RunnerQueue:
         too_long = now - job.get("claimed_ts", now) > self.max_run
         if not (silent or too_long):
             return False
-        self._take_back(job, "went silent" if silent else f"ran longer than {int(self.max_run // 60)} minutes", now)
+        self._take_back(
+            job,
+            "went silent"
+            if silent
+            else f"ran longer than {int(self.max_run // 60)} minutes",
+            now,
+        )
         return True
 
     def state(self, id: str) -> dict:
@@ -374,7 +405,12 @@ class RunnerQueue:
         with self._locked():
             job = self._job(id)
             if job["status"] in OPEN:
-                job.update(status="cancelled", claimed_by="", error="cancelled", updated_ts=self.clock())
+                job.update(
+                    status="cancelled",
+                    claimed_by="",
+                    error="cancelled",
+                    updated_ts=self.clock(),
+                )
                 self._save(job)
             return job
 
@@ -391,7 +427,13 @@ class RunnerQueue:
 
     # -- jobs: the runner's side -----------------------------------------------------
 
-    def claim(self, runner: str, kinds: Iterable[str] | None = None, *, platforms: Iterable[str] | None = None) -> dict | None:
+    def claim(
+        self,
+        runner: str,
+        kinds: Iterable[str] | None = None,
+        *,
+        platforms: Iterable[str] | None = None,
+    ) -> dict | None:
         """Hand the oldest queued job of ``kinds`` to ``runner`` (None when there is none).
 
         A runner does one job at a time, so a job it still holds when it asks for another
@@ -414,7 +456,13 @@ class RunnerQueue:
             if not queued:
                 return None
             job = queued[0]
-            job.update(status="claimed", claimed_by=runner, last_claimed_by=runner, claimed_ts=now, updated_ts=now)
+            job.update(
+                status="claimed",
+                claimed_by=runner,
+                last_claimed_by=runner,
+                claimed_ts=now,
+                updated_ts=now,
+            )
             job["attempts"] += 1
             job["progress"] = None
             self._save(job)
@@ -431,7 +479,11 @@ class RunnerQueue:
         """Whether ``runner`` claimed ``job`` last and nobody holds it now (it was taken
         back from ``runner``, or given up on). A cancelled job is nobody's."""
         last = job.get("last_claimed_by") or job.get("claimed_by")
-        return job["status"] in ("queued", "error") and not job["claimed_by"] and last == runner
+        return (
+            job["status"] in ("queued", "error")
+            and not job["claimed_by"]
+            and last == runner
+        )
 
     def _reportable(self, id: str, runner: str) -> dict:
         job = self._job(id)
@@ -457,12 +509,16 @@ class RunnerQueue:
             raise JobGone(f"{id} has no input {name!r}")
         return self.store[self._blob_key(id, "in", name)]
 
-    def progress(self, id: str, runner: str, text: str, fraction: float | None = None) -> dict:
+    def progress(
+        self, id: str, runner: str, text: str, fraction: float | None = None
+    ) -> dict:
         """Post what the runner is doing now (a short text, an optional 0..1 fraction)."""
         with self._locked():
             job = self._mine(id, runner)
             now = self.clock()
-            job.update(progress={"text": text, "fraction": fraction, "ts": now}, updated_ts=now)
+            job.update(
+                progress={"text": text, "fraction": fraction, "ts": now}, updated_ts=now
+            )
             return self._save(job)
 
     def put_output(self, id: str, runner: str, name: str, data: bytes) -> dict:
@@ -502,7 +558,13 @@ class RunnerQueue:
             if job["status"] == "done" and last == runner:
                 return job
             job = self._reportable(id, runner)
-            job.update(status="done", claimed_by="", result=result or {}, error="", updated_ts=self.clock())
+            job.update(
+                status="done",
+                claimed_by="",
+                result=result or {},
+                error="",
+                updated_ts=self.clock(),
+            )
             return self._save(job)
 
     def fail(self, id: str, runner: str, error: str) -> dict:
@@ -511,5 +573,10 @@ class RunnerQueue:
         out again to fail the same way."""
         with self._locked():
             job = self._reportable(id, runner)
-            job.update(status="error", claimed_by="", error=error or "the runner failed", updated_ts=self.clock())
+            job.update(
+                status="error",
+                claimed_by="",
+                error=error or "the runner failed",
+                updated_ts=self.clock(),
+            )
             return self._save(job)

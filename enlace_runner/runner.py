@@ -60,7 +60,9 @@ def read_token(*, env: str = DFLT_TOKEN_ENV, token_file=None) -> str:
     if not token and token_file and Path(token_file).expanduser().is_file():
         token = Path(token_file).expanduser().read_text().strip()
     if not token:
-        raise SystemExit(f"no runner token: set ${env} or write it to a file and pass --token-file")
+        raise SystemExit(
+            f"no runner token: set ${env} or write it to a file and pass --token-file"
+        )
     return token
 
 
@@ -103,7 +105,8 @@ class JobContext:
         path = self.workdir / "inputs" / name
         if not path.exists():
             response = self._runner._get(
-                f"/jobs/{self.job['id']}/inputs/{name}", params={"runner": self._runner.name}
+                f"/jobs/{self.job['id']}/inputs/{name}",
+                params={"runner": self._runner.name},
             )
             response.raise_for_status()
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -137,7 +140,9 @@ class JobContext:
     def cancelled(self) -> bool:
         """Whether the job was cancelled, or taken back from this runner."""
         try:
-            response = self._runner._get(f"/jobs/{self.job['id']}", params={"runner": self._runner.name})
+            response = self._runner._get(
+                f"/jobs/{self.job['id']}", params={"runner": self._runner.name}
+            )
         except Exception:
             return False
         if response.status_code == 409:
@@ -145,7 +150,9 @@ class JobContext:
         if response.status_code != 200:
             return False
         job = response.json()
-        return job.get("status") != "claimed" or job.get("claimed_by") != self._runner.name
+        return (
+            job.get("status") != "claimed" or job.get("claimed_by") != self._runner.name
+        )
 
 
 class Runner:
@@ -191,7 +198,11 @@ class Runner:
         self.base_url = base_url.rstrip("/")
         self.handlers = dict(handlers)
         self.kinds = sorted(self.handlers)
-        self.name = name or socket.gethostname().split(".")[0].lower().replace(" ", "-")[:64] or "runner"
+        self.name = (
+            name
+            or socket.gethostname().split(".")[0].lower().replace(" ", "-")[:64]
+            or "runner"
+        )
         self.executor = executor
         self.poll_s, self.heartbeat_s = poll_s, heartbeat_s
         self.workdir = Path(workdir) if workdir else None
@@ -210,14 +221,20 @@ class Runner:
 
     def _refused(self, response):
         if response.status_code == 401:
-            raise SystemExit("the server refused the runner token (401); check it matches the server's")
+            raise SystemExit(
+                "the server refused the runner token (401); check it matches the server's"
+            )
         return response
 
     def _post(self, path: str, **kwargs):
-        return self._refused(self.session.post(self._url(path), timeout=REQUEST_TIMEOUT, **kwargs))
+        return self._refused(
+            self.session.post(self._url(path), timeout=REQUEST_TIMEOUT, **kwargs)
+        )
 
     def _get(self, path: str, **kwargs):
-        return self._refused(self.session.get(self._url(path), timeout=REQUEST_TIMEOUT, **kwargs))
+        return self._refused(
+            self.session.get(self._url(path), timeout=REQUEST_TIMEOUT, **kwargs)
+        )
 
     def _post_retrying(self, path: str, what: str, **kwargs):
         """POST until the server answers below 500, retrying with backoff for
@@ -235,7 +252,9 @@ class Runner:
             except Exception as error:  # the server is away (a deploy), or slow
                 problem = f"{type(error).__name__}: {error}"
             if self._stop.is_set() or time.monotonic() + delay > deadline:
-                raise RuntimeError(f"{what}: the server did not take it for {self.deliver_for:.0f} s ({problem})")
+                raise RuntimeError(
+                    f"{what}: the server did not take it for {self.deliver_for:.0f} s ({problem})"
+                )
             log.warning("%s: %s; trying again in %.0f s", what, problem, delay)
             time.sleep(delay)
             delay = min(delay * 2, RETRY_MAX)
@@ -245,7 +264,13 @@ class Runner:
     def heartbeat(self) -> None:
         """Send one heartbeat now."""
         self._post(
-            "/heartbeat", json={"runner": self.name, "kinds": self.kinds, "busy": self.busy, "info": {}}
+            "/heartbeat",
+            json={
+                "runner": self.name,
+                "kinds": self.kinds,
+                "busy": self.busy,
+                "info": {},
+            },
         ).raise_for_status()
 
     def _beat_forever(self, stop: threading.Event) -> None:
@@ -287,8 +312,14 @@ class Runner:
 
     def _report(self, path: str, what: str, job_id: str, **kwargs) -> None:
         response = self._post_retrying(path, what, **kwargs)
-        if response.status_code in (404, 409):  # given to another runner, cancelled, or released
-            log.warning("job %s: the server no longer wants it from this runner; dropped", job_id)
+        if response.status_code in (
+            404,
+            409,
+        ):  # given to another runner, cancelled, or released
+            log.warning(
+                "job %s: the server no longer wants it from this runner; dropped",
+                job_id,
+            )
         else:
             response.raise_for_status()
 
@@ -311,16 +342,25 @@ class Runner:
                 handler = self.handlers[job["kind"]]
                 result = self.executor(handler, job, JobContext(self, job, workdir))
                 if result is not None and not isinstance(result, dict):
-                    raise TypeError(f"a handler returns a dict or None, not {type(result).__name__}")
+                    raise TypeError(
+                        f"a handler returns a dict or None, not {type(result).__name__}"
+                    )
             except Exception as error:  # the job failed: final, report it
                 log.exception("job %s failed", id)
                 self._report(
-                    f"/jobs/{id}/error", f"job {id}: reporting the failure", id,
-                    json={"runner": self.name, "error": f"{type(error).__name__}: {error}"[:4000]},
+                    f"/jobs/{id}/error",
+                    f"job {id}: reporting the failure",
+                    id,
+                    json={
+                        "runner": self.name,
+                        "error": f"{type(error).__name__}: {error}"[:4000],
+                    },
                 )
                 return
             self._report(
-                f"/jobs/{id}/complete", f"job {id}: delivering the result", id,
+                f"/jobs/{id}/complete",
+                f"job {id}: delivering the result",
+                id,
                 json={"runner": self.name, "result": result},
             )
             log.info("job %s: done in %.0f s", id, time.monotonic() - started)
@@ -330,7 +370,9 @@ class Runner:
 
     def serve(self, once: bool = False) -> None:
         """Beat and work until stopped (``once``: return after the first job or empty claim)."""
-        self._beater = threading.Thread(target=self._beat_forever, args=(self._stop,), daemon=True)
+        self._beater = threading.Thread(
+            target=self._beat_forever, args=(self._stop,), daemon=True
+        )
         self._beater.start()
         backoff = self.poll_s
         log.info("runner %s serving %s at %s", self.name, self.kinds, self.base_url)
@@ -341,7 +383,9 @@ class Runner:
                     backoff = self.poll_s
                 except SystemExit:
                     raise
-                except Exception as error:  # the server is away: wait longer, up to a minute
+                except (
+                    Exception
+                ) as error:  # the server is away: wait longer, up to a minute
                     log.warning("claim failed: %s", error)
                     job, backoff = None, min(backoff * 2, 60.0)
                 if job is not None:
@@ -376,20 +420,36 @@ def load_handlers(spec: str) -> dict:
 
 def main(argv=None) -> None:
     """The command line: ``python -m enlace_runner run --url ... --handlers module:attr``."""
-    parser = argparse.ArgumentParser(prog="enlace_runner", description="Run jobs pulled from a door.")
+    parser = argparse.ArgumentParser(
+        prog="enlace_runner", description="Run jobs pulled from a door."
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="serve jobs until stopped")
     run.add_argument("--url", required=True, help="the door's base URL")
-    run.add_argument("--handlers", required=True, help="module:attr, a dict kind -> handler")
-    run.add_argument("--token-env", default=DFLT_TOKEN_ENV, help="env var holding the token")
-    run.add_argument("--token-file", type=Path, default=None, help="file holding the token")
-    run.add_argument("--name", default=None, help="this machine's name (default: the host name)")
+    run.add_argument(
+        "--handlers", required=True, help="module:attr, a dict kind -> handler"
+    )
+    run.add_argument(
+        "--token-env", default=DFLT_TOKEN_ENV, help="env var holding the token"
+    )
+    run.add_argument(
+        "--token-file", type=Path, default=None, help="file holding the token"
+    )
+    run.add_argument(
+        "--name", default=None, help="this machine's name (default: the host name)"
+    )
     run.add_argument("--poll-s", type=float, default=5.0)
     run.add_argument("--heartbeat-s", type=float, default=20.0)
     run.add_argument("--workdir", type=Path, default=None)
-    run.add_argument("--once", action="store_true", help="do at most one job, then exit")
+    run.add_argument(
+        "--once", action="store_true", help="do at most one job, then exit"
+    )
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stdout)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        stream=sys.stdout,
+    )
     runner = Runner(
         args.url,
         read_token(env=args.token_env, token_file=args.token_file),

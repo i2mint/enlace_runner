@@ -8,18 +8,24 @@ from enlace_runner import JobGone, NotYours, RunnerQueue
 @pytest.fixture
 def setup(tmp_path):
     t = [1_000_000.0]
-    q = RunnerQueue(tmp_path / "jobs", clock=lambda: t[0], fresh_after=60, max_attempts=2)
+    q = RunnerQueue(
+        tmp_path / "jobs", clock=lambda: t[0], fresh_after=60, max_attempts=2
+    )
     return q, t
 
 
 def test_a_job_goes_from_queue_to_done(setup):
     q, _ = setup
-    job = q.enqueue("echo", {"a": 1}, inputs={"text": b"hi", "x.json": b"{}"}, meta={"m": 1})
+    job = q.enqueue(
+        "echo", {"a": 1}, inputs={"text": b"hi", "x.json": b"{}"}, meta={"m": 1}
+    )
     assert job["status"] == "queued" and job["inputs"] == ["text", "x.json"]
     assert q.claim("r1", ["other"]) is None
     q.heartbeat("r1", kinds=["echo"])
     got = q.claim("r1", ["echo"])
-    assert got["id"] == job["id"] and got["status"] == "claimed" and got["attempts"] == 1
+    assert (
+        got["id"] == job["id"] and got["status"] == "claimed" and got["attempts"] == 1
+    )
     assert q.input(job["id"], "text", "r1") == b"hi"
     assert q.input(job["id"], "x.json", "r1") == b"{}"
     q.progress(job["id"], "r1", "half way", 0.5)
@@ -28,7 +34,9 @@ def test_a_job_goes_from_queue_to_done(setup):
     done = q.complete(job["id"], "r1", result={"n": 2})
     assert done["status"] == "done" and done["result"] == {"n": 2}
     assert q.outputs(job["id"]) == ["out"] and q.output(job["id"], "out") == b"HI"
-    assert q.complete(job["id"], "r1", result={"n": 3})["result"] == {"n": 2}  # retried: no-op
+    assert q.complete(job["id"], "r1", result={"n": 3})["result"] == {
+        "n": 2
+    }  # retried: no-op
     q.release(job["id"])
     with pytest.raises(JobGone):
         q.state(job["id"])
