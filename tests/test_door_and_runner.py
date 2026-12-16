@@ -111,6 +111,21 @@ def test_an_invented_job_kind_runs_end_to_end(setup):
     assert runner.busy == ""
 
 
+def test_a_handler_sees_every_input_params_and_meta(setup):
+    client, queue, _ = setup
+    job = queue.enqueue("echo", {"p": 1}, inputs={"a": b"1", "b.txt": b"2"}, meta={"m": 2})
+    seen = {}
+
+    def handler(job, ctx):
+        seen.update(names=ctx.input_names(), params=job["params"], meta=job["meta"],
+                    files={n: ctx.input_path(n).read_bytes() for n in ctx.input_names()})
+
+    mk_runner(client, {"echo": handler}).serve(once=True)
+    assert seen == {"names": ["a", "b.txt"], "params": {"p": 1}, "meta": {"m": 2},
+                    "files": {"a": b"1", "b.txt": b"2"}}
+    assert queue.state(job["id"])["status"] == "done"
+
+
 def test_a_handler_that_raises_fails_the_job(setup):
     client, queue, _ = setup
     job = queue.enqueue("echo", {})

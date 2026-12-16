@@ -7,7 +7,7 @@ result or a failure is posted again with backoff for up to ``deliver_for`` secon
 the server is away (a deploy, a timeout), so finished work is not lost to a 502.
 
 A handler is ``handler(job: dict, ctx) -> dict | None``. ``ctx`` offers
-``input_path(name)`` (the input blob, downloaded to the job's temp folder),
+``input_names()``, ``input_path(name)`` (the input blob, downloaded to the job's temp folder),
 ``workdir``, ``progress(text, fraction=None)``, ``put_output(name, path_or_bytes)`` and
 ``cancelled()``. The returned dict is the job's ``result``; an exception fails the job with
 its message.
@@ -93,6 +93,10 @@ class JobContext:
 
     def __init__(self, runner: "Runner", job: dict, workdir: Path):
         self._runner, self.job, self.workdir = runner, job, Path(workdir)
+
+    def input_names(self) -> list[str]:
+        """Names of the job's input blobs (from the claimed record)."""
+        return list(self.job.get("inputs", []))
 
     def input_path(self, name: str) -> Path:
         """The input blob ``name``, downloaded (once) into the job's temp folder."""
