@@ -1,4 +1,4 @@
-> built 2026-12-16 20:20 UTC from c58ca6c (main) · enlace_runner 0.0.1. Details: build_info.json
+> built 2026-12-16 20:22 UTC from b291edb (main) · enlace_runner 0.0.1. Details: build_info.json
 
 # index.html.md
 
@@ -570,7 +570,7 @@ result or a failure is posted again with backoff for up to `deliver_for` seconds
 the server is away (a deploy, a timeout), so finished work is not lost to a 502.
 
 A handler is `handler(job: dict, ctx) -> dict | None`. `ctx` offers
-`input_path(name)` (the input blob, downloaded to the job’s temp folder),
+`input_names()`, `input_path(name)` (the input blob, downloaded to the job’s temp folder),
 `workdir`, `progress(text, fraction=None)`, `put_output(name, path_or_bytes)` and
 `cancelled()`. The returned dict is the job’s `result`; an exception fails the job with
 its message.
@@ -630,6 +630,13 @@ Whether the job was cancelled, or taken back from this runner.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+#### input_names()
+
+Names of the job’s input blobs (from the claimed record).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 #### input_path(name)
 
@@ -748,7 +755,7 @@ The token from `$env`, else from the file `token_file`; `SystemExit` if neither.
 
 # About this build
 
-This documentation was built on **2026-12-16 20:20 UTC** from commit c58ca6c on branch main, for **enlace_runner 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-16 20:22 UTC** from commit b291edb on branch main, for **enlace_runner 0.0.1** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -757,7 +764,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | c58ca6c1c38ef104e7221d8f15decc34744608d3 |
+| Commit              | b291edbf90c8455c5a1b3c81ebdb91c63477772d |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -768,9 +775,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/enlace_runner                                                          |
-| Run          | 49895345303                                                                   |
+| Run          | 49895821047                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | c58ca6c1c38ef104e7221d8f15decc34744608d3 (in the history of the built commit) |
+| Event commit | b291edbf90c8455c5a1b3c81ebdb91c63477772d (in the history of the built commit) |
 
 ## Tools
 
@@ -801,7 +808,7 @@ enlace_runner is not on PyPI.
 
 ```bash
 git clone https://github.com/i2mint/enlace_runner && cd enlace_runner
-git checkout c58ca6c1c38ef104e7221d8f15decc34744608d3
+git checkout b291edbf90c8455c5a1b3c81ebdb91c63477772d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

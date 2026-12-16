@@ -258,7 +258,7 @@ seconds when idle, runs the job’s <em>handler</em> and posts the outcome. One 
 result or a failure is posted again with backoff for up to <code class="docutils literal notranslate"><span class="pre">deliver_for</span></code> seconds while
 the server is away (a deploy, a timeout), so finished work is not lost to a 502.</p>
 <p>A handler is <code class="docutils literal notranslate"><span class="pre">handler(job:</span> <span class="pre">dict,</span> <span class="pre">ctx)</span> <span class="pre">-&gt;</span> <span class="pre">dict</span> <span class="pre">|</span> <span class="pre">None</span></code>. <code class="docutils literal notranslate"><span class="pre">ctx</span></code> offers
-<code class="docutils literal notranslate"><span class="pre">input_path(name)</span></code> (the input blob, downloaded to the job’s temp folder),
+<code class="docutils literal notranslate"><span class="pre">input_names()</span></code>, <code class="docutils literal notranslate"><span class="pre">input_path(name)</span></code> (the input blob, downloaded to the job’s temp folder),
 <code class="docutils literal notranslate"><span class="pre">workdir</span></code>, <code class="docutils literal notranslate"><span class="pre">progress(text,</span> <span class="pre">fraction=None)</span></code>, <code class="docutils literal notranslate"><span class="pre">put_output(name,</span> <span class="pre">path_or_bytes)</span></code> and
 <code class="docutils literal notranslate"><span class="pre">cancelled()</span></code>. The returned dict is the job’s <code class="docutils literal notranslate"><span class="pre">result</span></code>; an exception fails the job with
 its message.</p>
@@ -349,6 +349,17 @@ its message.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="enlace_runner.runner.JobContext.input_names">
+<span class="sig-name descname"><span class="pre">input_names</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/enlace_runner/runner.html#JobContext.input_names"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#enlace_runner.runner.JobContext.input_names" title="Link to this definition">¶</a></dt>
+<dd><p>Names of the job’s input blobs (from the claimed record).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -574,6 +585,7 @@ if this process dies); nothing where there is no <code class="docutils literal n
 <li><a class="reference internal" href="#enlace_runner.runner.DFLT_RETRY_EVERY"><code class="docutils literal notranslate"><span class="pre">DFLT_RETRY_EVERY</span></code></a></li>
 <li><a class="reference internal" href="#enlace_runner.runner.JobContext"><code class="docutils literal notranslate"><span class="pre">JobContext</span></code></a><ul>
 <li><a class="reference internal" href="#enlace_runner.runner.JobContext.cancelled"><code class="docutils literal notranslate"><span class="pre">JobContext.cancelled()</span></code></a></li>
+<li><a class="reference internal" href="#enlace_runner.runner.JobContext.input_names"><code class="docutils literal notranslate"><span class="pre">JobContext.input_names()</span></code></a></li>
 <li><a class="reference internal" href="#enlace_runner.runner.JobContext.input_path"><code class="docutils literal notranslate"><span class="pre">JobContext.input_path()</span></code></a></li>
 <li><a class="reference internal" href="#enlace_runner.runner.JobContext.progress"><code class="docutils literal notranslate"><span class="pre">JobContext.progress()</span></code></a></li>
 <li><a class="reference internal" href="#enlace_runner.runner.JobContext.put_output"><code class="docutils literal notranslate"><span class="pre">JobContext.put_output()</span></code></a></li>

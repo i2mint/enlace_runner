@@ -250,7 +250,7 @@
 <span class="sd">the server is away (a deploy, a timeout), so finished work is not lost to a 502.</span>
 
 <span class="sd">A handler is ``handler(job: dict, ctx) -&gt; dict | None``. ``ctx`` offers</span>
-<span class="sd">``input_path(name)`` (the input blob, downloaded to the job's temp folder),</span>
+<span class="sd">``input_names()``, ``input_path(name)`` (the input blob, downloaded to the job's temp folder),</span>
 <span class="sd">``workdir``, ``progress(text, fraction=None)``, ``put_output(name, path_or_bytes)`` and</span>
 <span class="sd">``cancelled()``. The returned dict is the job's ``result``; an exception fails the job with</span>
 <span class="sd">its message.</span>
@@ -347,6 +347,13 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runner</span><span class="p">:</span> <span class="s2">"Runner"</span><span class="p">,</span> <span class="n">job</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">workdir</span><span class="p">:</span> <span class="n">Path</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_runner</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">job</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">workdir</span> <span class="o">=</span> <span class="n">runner</span><span class="p">,</span> <span class="n">job</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">workdir</span><span class="p">)</span>
+
+<div class="viewcode-block" id="JobContext.input_names">
+<a class="viewcode-back" href="../../_autosummary/enlace_runner.runner.html#enlace_runner.runner.JobContext.input_names">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">input_names</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Names of the job's input blobs (from the claimed record)."""</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inputs"</span><span class="p">,</span> <span class="p">[]))</span></div>
+
 
 <div class="viewcode-block" id="JobContext.input_path">
 <a class="viewcode-back" href="../../_autosummary/enlace_runner.runner.html#enlace_runner.runner.JobContext.input_path">[docs]</a>

@@ -9,7 +9,7 @@ result or a failure is posted again with backoff for up to `deliver_for` seconds
 the server is away (a deploy, a timeout), so finished work is not lost to a 502.
 
 A handler is `handler(job: dict, ctx) -> dict | None`. `ctx` offers
-`input_path(name)` (the input blob, downloaded to the job’s temp folder),
+`input_names()`, `input_path(name)` (the input blob, downloaded to the job’s temp folder),
 `workdir`, `progress(text, fraction=None)`, `put_output(name, path_or_bytes)` and
 `cancelled()`. The returned dict is the job’s `result`; an exception fails the job with
 its message.
@@ -69,6 +69,13 @@ Whether the job was cancelled, or taken back from this runner.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+#### input_names()
+
+Names of the job’s input blobs (from the claimed record).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 #### input_path(name)
 
