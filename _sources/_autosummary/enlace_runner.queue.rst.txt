@@ -1,0 +1,37 @@
+enlace\_runner.queue
+====================
+
+.. automodule:: enlace_runner.queue
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_FRESH_AFTER
+      DFLT_MAX_ATTEMPTS
+      DFLT_MAX_RUN
+      DFLT_MAX_WAIT
+      NAME_PATTERN
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check_name
+      file_lock
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      FlatFiles
+      RunnerQueue
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      JobGone
+      NotYours
+   

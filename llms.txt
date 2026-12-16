@@ -1,0 +1,20 @@
+# enlace_runner
+
+> A file-locked job queue, a token-checked HTTP door and a pull-based runner: work for machines that have no open port
+
+## Pages
+
+- [enlace_runner](index.html.md): A job queue for work that has to happen on another machine, one with the models, the GPU or the memo...
+- [API reference](api.html.md): | enlace_runner | A job queue for work done on machines that have no open port. |
+- [enlace_runner](_autosummary/enlace_runner.html.md): A job queue for work done on machines that have no open port.
+- [enlace_runner.queue](_autosummary/enlace_runner.queue.html.md): The job queue between an app and runners on other machines.
+- [enlace_runner.runner](_autosummary/enlace_runner.runner.html.md): The runner: a process on a machine that can do the work, pulling jobs through the door.
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-16 20:20 UTC from commit c58ca6c on branch main, for enlace&#95;...
+
+## Optional
+
+- [enlace_runner.md](enlace_runner.md): Complete documentation in a single file.
+
+## Build
+
+- [build_info.json](build_info.json): build provenance (commit, version, tool versions, whether the docs match the package)

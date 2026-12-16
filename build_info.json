@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-16T20:20:34Z",
+  "package": {
+    "name": "enlace_runner",
+    "version": "0.0.1",
+    "display_name": "enlace_runner",
+    "source": "pyproject.toml"
+  },
+  "git": {
+    "available": true,
+    "commit": "c58ca6c1c38ef104e7221d8f15decc34744608d3",
+    "short_commit": "c58ca6c",
+    "branch": "main",
+    "tags": [],
+    "dirty": false,
+    "remote_url": "https://github.com/i2mint/enlace_runner",
+    "commit_url": "https://github.com/i2mint/enlace_runner/commit/c58ca6c1c38ef104e7221d8f15decc34744608d3",
+    "error": null
+  },
+  "ci": {
+    "provider": "github",
+    "repository": "i2mint/enlace_runner",
+    "sha": "c58ca6c1c38ef104e7221d8f15decc34744608d3",
+    "sha_in_history": true,
+    "ref": "refs/heads/main",
+    "ref_name": "main",
+    "run_id": "49895345303",
+    "run_url": "https://github.com/i2mint/enlace_runner/actions/runs/49895345303",
+    "server_url": "https://github.com"
+  },
+  "tools": {
+    "epythet": "0.2.26",
+    "sphinx": "9.1.1",
+    "docutils": "0.22.4",
+    "python": "3.12.16"
+  },
+  "config": {
+    "theme": "auto",
+    "html_theme": "furo",
+    "accent": "#006e60",
+    "mode": "auto",
+    "api_generator": "autosummary",
+    "ignore": [
+      "tests/",
+      "scrap/",
+      "examples/"
+    ],
+    "agent_outputs": true,
+    "aggregates": [
+      "md"
+    ],
+    "ai_artifacts": true,
+    "provenance": true,
+    "docs_dir": "docsrc"
+  },
+  "site": {
+    "modules_documented": 3,
+    "objects_documented": 69
+  },
+  "pypi": {
+    "checked": true,
+    "latest": null,
+    "relation": "unknown",
+    "error": null
+  },
+  "reproduce": "git clone https://github.com/i2mint/enlace_runner && cd enlace_runner\ngit checkout c58ca6c1c38ef104e7221d8f15decc34744608d3\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "warnings": [],
+  "alignment": {
+    "aligned": true,
+    "notes": []
+  }
+}
