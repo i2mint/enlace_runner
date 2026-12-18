@@ -163,6 +163,11 @@ class RunnerQueue:
         max_wait: Seconds a job may wait unclaimed before it fails.
         lock_path: The lock file (default ``<folder>.lock``). With a mapping and no
             ``lock_path`` the lock is in-process only.
+        awake_since: When this server started listening (default: when the queue is
+            made, so make it once per process). Silence is counted from no earlier than
+            this: while the server itself was down (a deploy, a restart) its runners
+            could not reach it, so a runner gets a full ``fresh_after`` after a restart
+            to check in before its job is taken back.
     """
 
     def __init__(
@@ -175,6 +180,7 @@ class RunnerQueue:
         max_run: float = DFLT_MAX_RUN,
         max_wait: float = DFLT_MAX_WAIT,
         lock_path=None,
+        awake_since: float | None = None,
     ):
         if isinstance(store, (str, os.PathLike)):
             store = FlatFiles(store)
@@ -188,6 +194,7 @@ class RunnerQueue:
             lock_path = store.folder.parent / f"{store.folder.name}.lock"
         self.lock_path = Path(lock_path) if lock_path is not None else None
         self._thread_lock = threading.Lock()
+        self.awake_since = self.clock() if awake_since is None else awake_since
 
     @contextlib.contextmanager
     def _locked(self):
@@ -267,8 +274,11 @@ class RunnerQueue:
         return self._put(record["id"], record)
 
     def _alive(self, runner: str, now: float) -> bool:
+        """Heard from within ``fresh_after``, counting only time this server was awake."""
         record = self._get(f"{RUNNER_PREFIX}{runner}")
-        return record is not None and now - record.get("ts", 0) <= self.fresh_after
+        if record is None:
+            return False
+        return now - max(record.get("ts", 0), self.awake_since) <= self.fresh_after
 
     def runners(self) -> list[dict]:
         """Every runner's last heartbeat, with ``online`` computed now: heard from
