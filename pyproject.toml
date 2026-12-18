@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "enlace_runner"
-version = "0.0.2"
+version = "0.0.3"
 description = "A file-locked job queue, a token-checked HTTP door and a pull-based runner: work for machines that have no open port"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -377,13 +377,19 @@ def test_a_runner_cut_off_by_the_server_keeps_its_job(setup):
 
     mk_runner(client, {"echo": handler}).serve(once=True)
     final = queue.state(job["id"])
-    assert seen == [False] and final["status"] == "done" and final["result"] == {"done": True}
+    assert (
+        seen == [False]
+        and final["status"] == "done"
+        and final["result"] == {"done": True}
+    )
 
 
 def test_a_job_that_ran_too_long_is_stopped(tmp_path, monkeypatch):
     monkeypatch.setenv(ENV, TOKEN)
     t = [1_000_000.0]
-    queue = RunnerQueue(tmp_path / "jobs", clock=lambda: t[0], fresh_after=60, max_run=100)
+    queue = RunnerQueue(
+        tmp_path / "jobs", clock=lambda: t[0], fresh_after=60, max_run=100
+    )
     client = TestClient(mk_door_app(lambda: queue, token_env=ENV))
     queue.enqueue("echo", {})
     seen = []

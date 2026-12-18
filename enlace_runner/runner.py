@@ -148,7 +148,9 @@ class JobContext:
         """
         me = self._runner.name
         try:
-            response = self._runner._get(f"/jobs/{self.job['id']}", params={"runner": me})
+            response = self._runner._get(
+                f"/jobs/{self.job['id']}", params={"runner": me}
+            )
         except Exception:
             return False
         if response.status_code == 409:
