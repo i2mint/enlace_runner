@@ -333,8 +333,14 @@ class RunnerQueue:
         with self._locked():
             return self._save(job)
 
-    def _take_back(self, job: dict, why: str, now: float) -> None:
-        """Requeue a claimed job, or fail it once it has been tried ``max_attempts`` times."""
+    def _take_back(self, job: dict, why: str, now: float, *, cause: str) -> None:
+        """Requeue a claimed job, or fail it once it has been tried ``max_attempts`` times.
+
+        ``cause`` (``"silent"``, ``"too_long"`` or ``"dropped"``) is kept as
+        ``taken_back_for``: a runner reads it to tell a job it may finish (it only went
+        silent, perhaps because the server itself was away) from one it must stop.
+        """
+        job["taken_back_for"] = cause
         if job["attempts"] >= self.max_attempts:
             job.update(
                 status="error",
@@ -378,6 +384,7 @@ class RunnerQueue:
             if silent
             else f"ran longer than {int(self.max_run // 60)} minutes",
             now,
+            cause="silent" if silent else "too_long",
         )
         return True
 
@@ -446,7 +453,9 @@ class RunnerQueue:
             jobs = [j for j in self._jobs() if j["status"] in OPEN]
             for job in jobs:
                 if job["status"] == "claimed" and job["claimed_by"] == runner:
-                    self._take_back(job, "dropped it (restarted mid-job)", now)
+                    self._take_back(
+                        job, "dropped it (restarted mid-job)", now, cause="dropped"
+                    )
                 else:
                     self._settle(job, now)
             queued = sorted(
@@ -462,6 +471,7 @@ class RunnerQueue:
                 last_claimed_by=runner,
                 claimed_ts=now,
                 updated_ts=now,
+                taken_back_for="",
             )
             job["attempts"] += 1
             job["progress"] = None

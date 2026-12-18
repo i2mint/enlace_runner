@@ -138,11 +138,17 @@ class JobContext:
         response.raise_for_status()
 
     def cancelled(self) -> bool:
-        """Whether the job was cancelled, or taken back from this runner."""
+        """Whether the handler should stop: the job was cancelled, given to another
+        runner, or taken back for running too long or being dropped.
+
+        A job taken back only because this runner went silent is not a cancel while
+        nobody else holds it: the silence may be the server's own (a restart answering
+        502 for a minute), and the queue still takes this runner's late report. A server
+        that is away (an error, a 5xx) is never read as a cancel either.
+        """
+        me = self._runner.name
         try:
-            response = self._runner._get(
-                f"/jobs/{self.job['id']}", params={"runner": self._runner.name}
-            )
+            response = self._runner._get(f"/jobs/{self.job['id']}", params={"runner": me})
         except Exception:
             return False
         if response.status_code == 409:
@@ -150,9 +156,15 @@ class JobContext:
         if response.status_code != 200:
             return False
         job = response.json()
-        return (
-            job.get("status") != "claimed" or job.get("claimed_by") != self._runner.name
+        status, holder = job.get("status"), job.get("claimed_by")
+        if status == "claimed":
+            return holder != me
+        lately_mine = (
+            status in ("queued", "error")
+            and not holder
+            and (job.get("last_claimed_by") or "") == me
         )
+        return not (lately_mine and job.get("taken_back_for") == "silent")
 
 
 class Runner:

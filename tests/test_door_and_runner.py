@@ -360,3 +360,39 @@ def test_the_cli_loads_handlers():
 
 
 HANDLERS = {"echo": upper}
+
+
+def test_a_runner_cut_off_by_the_server_keeps_its_job(setup):
+    """The server restarts (502s) for longer than ``fresh_after``: the queue takes the
+    job back as "went silent", but the handler is not told to stop, and its result lands."""
+    client, queue, t = setup
+    job = queue.enqueue("echo", {})
+    seen = []
+
+    def handler(job, ctx):
+        t[0] += 61  # no heartbeat got through for a minute
+        seen.append(ctx.cancelled())
+        assert queue.state(job["id"])["taken_back_for"] == "silent"
+        return {"done": True}
+
+    mk_runner(client, {"echo": handler}).serve(once=True)
+    final = queue.state(job["id"])
+    assert seen == [False] and final["status"] == "done" and final["result"] == {"done": True}
+
+
+def test_a_job_that_ran_too_long_is_stopped(tmp_path, monkeypatch):
+    monkeypatch.setenv(ENV, TOKEN)
+    t = [1_000_000.0]
+    queue = RunnerQueue(tmp_path / "jobs", clock=lambda: t[0], fresh_after=60, max_run=100)
+    client = TestClient(mk_door_app(lambda: queue, token_env=ENV))
+    queue.enqueue("echo", {})
+    seen = []
+
+    def handler(job, ctx):
+        queue.heartbeat("box", kinds=["echo"], busy=job["id"])
+        t[0] += 101
+        queue.heartbeat("box", kinds=["echo"], busy=job["id"])
+        seen.append(ctx.cancelled())
+
+    mk_runner(client, {"echo": handler}).serve(once=True)
+    assert seen == [True]
