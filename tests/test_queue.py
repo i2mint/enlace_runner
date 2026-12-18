@@ -190,3 +190,20 @@ def test_the_oldest_job_of_a_served_kind_goes_first(setup):
     t[0] += 1
     q.enqueue("echo", {})
     assert q.claim("r1", ["echo"])["id"] == first["id"]
+
+
+def test_a_restarted_server_gives_its_runners_time_to_check_in(tmp_path):
+    """The server was down (a deploy) for longer than ``fresh_after``: the queue it starts
+    with counts silence only from its own start, so the job its runner kept working on is
+    not taken back on the first page view after the restart."""
+    t = [1_000_000.0]
+    folder = tmp_path / "jobs"
+    before = RunnerQueue(folder, clock=lambda: t[0], fresh_after=60)
+    job = before.enqueue("echo", {})
+    before.heartbeat("r1", kinds=["echo"])
+    before.claim("r1", ["echo"])
+    t[0] += 300  # five minutes of 502s, then the server is back
+    after = RunnerQueue(folder, clock=lambda: t[0], fresh_after=60)
+    assert after.state(job["id"])["status"] == "claimed"
+    t[0] += 61  # the runner never checks in: now it is silent
+    assert after.state(job["id"])["taken_back_for"] == "silent"
