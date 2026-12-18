@@ -379,7 +379,9 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-            <span class="k">yield from</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".tmp"</span><span class="p">))</span>
+            <span class="k">yield from</span> <span class="p">(</span>
+                <span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".tmp"</span><span class="p">)</span>
+            <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="bp">self</span><span class="p">)</span></div>
@@ -510,7 +512,11 @@
         <span class="n">kinds</span> <span class="o">=</span> <span class="n">kinds</span> <span class="k">if</span> <span class="n">kinds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="n">platforms</span> <span class="ow">or</span> <span class="p">())</span>
         <span class="n">now</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
         <span class="n">last</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">RUNNER_PREFIX</span><span class="si">}{</span><span class="n">runner</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
-        <span class="n">busy_since</span> <span class="o">=</span> <span class="p">(</span><span class="n">last</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy_since"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">now</span><span class="p">)</span> <span class="k">if</span> <span class="n">busy</span> <span class="ow">and</span> <span class="n">last</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy"</span><span class="p">)</span> <span class="o">==</span> <span class="n">busy</span> <span class="k">else</span> <span class="n">now</span>
+        <span class="n">busy_since</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">last</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy_since"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">now</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">busy</span> <span class="ow">and</span> <span class="n">last</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy"</span><span class="p">)</span> <span class="o">==</span> <span class="n">busy</span>
+            <span class="k">else</span> <span class="n">now</span>
+        <span class="p">)</span>
         <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">RUNNER_PREFIX</span><span class="si">}{</span><span class="n">runner</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="s2">"runner"</span><span class="p">:</span> <span class="n">runner</span><span class="p">,</span>
@@ -540,8 +546,13 @@
                 <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="n">k</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="s2">".json"</span><span class="p">)])</span>
                 <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                     <span class="n">fresh</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fresh_after</span>
-                    <span class="n">stuck</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy"</span><span class="p">))</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy_since"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">now</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_run</span>
-                    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="o">**</span><span class="n">record</span><span class="p">,</span> <span class="s2">"online"</span><span class="p">:</span> <span class="n">fresh</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stuck</span><span class="p">,</span> <span class="s2">"stuck"</span><span class="p">:</span> <span class="n">stuck</span><span class="p">})</span>
+                    <span class="n">stuck</span> <span class="o">=</span> <span class="p">(</span>
+                        <span class="nb">bool</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy"</span><span class="p">))</span>
+                        <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"busy_since"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">now</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_run</span>
+                    <span class="p">)</span>
+                    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                        <span class="p">{</span><span class="o">**</span><span class="n">record</span><span class="p">,</span> <span class="s2">"online"</span><span class="p">:</span> <span class="n">fresh</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stuck</span><span class="p">,</span> <span class="s2">"stuck"</span><span class="p">:</span> <span class="n">stuck</span><span class="p">}</span>
+                    <span class="p">)</span>
         <span class="k">return</span> <span class="n">out</span></div>
 
 
@@ -594,12 +605,28 @@
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_take_back</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">job</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">why</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Requeue a claimed job, or fail it once it has been tried ``max_attempts`` times."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_take_back</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">job</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">why</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Requeue a claimed job, or fail it once it has been tried ``max_attempts`` times.</span>
+
+<span class="sd">        ``cause`` (``"silent"``, ``"too_long"`` or ``"dropped"``) is kept as</span>
+<span class="sd">        ``taken_back_for``: a runner reads it to tell a job it may finish (it only went</span>
+<span class="sd">        silent, perhaps because the server itself was away) from one it must stop.</span>
+<span class="sd">        """</span>
+        <span class="n">job</span><span class="p">[</span><span class="s2">"taken_back_for"</span><span class="p">]</span> <span class="o">=</span> <span class="n">cause</span>
         <span class="k">if</span> <span class="n">job</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_attempts</span><span class="p">:</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"the runner </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">job</span><span class="p">[</span><span class="s1">'attempts'</span><span class="p">]</span><span class="si">}</span><span class="s2"> times; giving up"</span><span class="p">)</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span>
+                <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"the runner </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">job</span><span class="p">[</span><span class="s1">'attempts'</span><span class="p">]</span><span class="si">}</span><span class="s2"> times; giving up"</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"queued"</span><span class="p">,</span> <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">claimed_ts</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">queued_ts</span><span class="o">=</span><span class="n">now</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"the runner </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">; queued again"</span><span class="p">)</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"queued"</span><span class="p">,</span>
+                <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                <span class="n">claimed_ts</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+                <span class="n">queued_ts</span><span class="o">=</span><span class="n">now</span><span class="p">,</span>
+                <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"the runner </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">; queued again"</span><span class="p">,</span>
+            <span class="p">)</span>
         <span class="n">job</span><span class="p">[</span><span class="s2">"updated_ts"</span><span class="p">]</span> <span class="o">=</span> <span class="n">now</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
 
@@ -610,7 +637,11 @@
             <span class="k">if</span> <span class="n">now</span> <span class="o">-</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"queued_ts"</span><span class="p">,</span> <span class="n">job</span><span class="p">[</span><span class="s2">"created_ts"</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_wait</span><span class="p">:</span>
                 <span class="k">return</span> <span class="kc">False</span>
             <span class="n">hours</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_wait</span> <span class="o">/</span> <span class="mi">3600</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"no runner took it within </span><span class="si">{</span><span class="n">hours</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> hours"</span><span class="p">,</span> <span class="n">updated_ts</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span>
+                <span class="n">error</span><span class="o">=</span><span class="sa">f</span><span class="s2">"no runner took it within </span><span class="si">{</span><span class="n">hours</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> hours"</span><span class="p">,</span>
+                <span class="n">updated_ts</span><span class="o">=</span><span class="n">now</span><span class="p">,</span>
+            <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
             <span class="k">return</span> <span class="kc">True</span>
         <span class="k">if</span> <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"claimed"</span><span class="p">:</span>
@@ -619,7 +650,14 @@
         <span class="n">too_long</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"claimed_ts"</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_run</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">silent</span> <span class="ow">or</span> <span class="n">too_long</span><span class="p">):</span>
             <span class="k">return</span> <span class="kc">False</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_take_back</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="s2">"went silent"</span> <span class="k">if</span> <span class="n">silent</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"ran longer than </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_run</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2"> minutes"</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_take_back</span><span class="p">(</span>
+            <span class="n">job</span><span class="p">,</span>
+            <span class="s2">"went silent"</span>
+            <span class="k">if</span> <span class="n">silent</span>
+            <span class="k">else</span> <span class="sa">f</span><span class="s2">"ran longer than </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_run</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2"> minutes"</span><span class="p">,</span>
+            <span class="n">now</span><span class="p">,</span>
+            <span class="n">cause</span><span class="o">=</span><span class="s2">"silent"</span> <span class="k">if</span> <span class="n">silent</span> <span class="k">else</span> <span class="s2">"too_long"</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="kc">True</span>
 
 <div class="viewcode-block" id="RunnerQueue.state">
@@ -654,7 +692,12 @@
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_locked</span><span class="p">():</span>
             <span class="n">job</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_job</span><span class="p">(</span><span class="nb">id</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="ow">in</span> <span class="n">OPEN</span><span class="p">:</span>
-                <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"cancelled"</span><span class="p">,</span> <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="s2">"cancelled"</span><span class="p">,</span> <span class="n">updated_ts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">())</span>
+                <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                    <span class="n">status</span><span class="o">=</span><span class="s2">"cancelled"</span><span class="p">,</span>
+                    <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                    <span class="n">error</span><span class="o">=</span><span class="s2">"cancelled"</span><span class="p">,</span>
+                    <span class="n">updated_ts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">(),</span>
+                <span class="p">)</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">job</span></div>
 
@@ -677,7 +720,13 @@
 
 <div class="viewcode-block" id="RunnerQueue.claim">
 <a class="viewcode-back" href="../../_autosummary/enlace_runner.queue.html#enlace_runner.RunnerQueue.claim">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">claim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kinds</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">platforms</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">claim</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">runner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">kinds</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">platforms</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Hand the oldest queued job of ``kinds`` to ``runner`` (None when there is none).</span>
 
 <span class="sd">        A runner does one job at a time, so a job it still holds when it asks for another</span>
@@ -690,7 +739,9 @@
             <span class="n">jobs</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_jobs</span><span class="p">()</span> <span class="k">if</span> <span class="n">j</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="ow">in</span> <span class="n">OPEN</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"claimed"</span> <span class="ow">and</span> <span class="n">job</span><span class="p">[</span><span class="s2">"claimed_by"</span><span class="p">]</span> <span class="o">==</span> <span class="n">runner</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_take_back</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="s2">"dropped it (restarted mid-job)"</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">_take_back</span><span class="p">(</span>
+                        <span class="n">job</span><span class="p">,</span> <span class="s2">"dropped it (restarted mid-job)"</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">cause</span><span class="o">=</span><span class="s2">"dropped"</span>
+                    <span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_settle</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
             <span class="n">queued</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
@@ -700,7 +751,14 @@
             <span class="k">if</span> <span class="ow">not</span> <span class="n">queued</span><span class="p">:</span>
                 <span class="k">return</span> <span class="kc">None</span>
             <span class="n">job</span> <span class="o">=</span> <span class="n">queued</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"claimed"</span><span class="p">,</span> <span class="n">claimed_by</span><span class="o">=</span><span class="n">runner</span><span class="p">,</span> <span class="n">last_claimed_by</span><span class="o">=</span><span class="n">runner</span><span class="p">,</span> <span class="n">claimed_ts</span><span class="o">=</span><span class="n">now</span><span class="p">,</span> <span class="n">updated_ts</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"claimed"</span><span class="p">,</span>
+                <span class="n">claimed_by</span><span class="o">=</span><span class="n">runner</span><span class="p">,</span>
+                <span class="n">last_claimed_by</span><span class="o">=</span><span class="n">runner</span><span class="p">,</span>
+                <span class="n">claimed_ts</span><span class="o">=</span><span class="n">now</span><span class="p">,</span>
+                <span class="n">updated_ts</span><span class="o">=</span><span class="n">now</span><span class="p">,</span>
+                <span class="n">taken_back_for</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+            <span class="p">)</span>
             <span class="n">job</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="n">job</span><span class="p">[</span><span class="s2">"progress"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
@@ -718,7 +776,11 @@
 <span class="w">        </span><span class="sd">"""Whether ``runner`` claimed ``job`` last and nobody holds it now (it was taken</span>
 <span class="sd">        back from ``runner``, or given up on). A cancelled job is nobody's."""</span>
         <span class="n">last</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"last_claimed_by"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">job</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"claimed_by"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"queued"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">job</span><span class="p">[</span><span class="s2">"claimed_by"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">last</span> <span class="o">==</span> <span class="n">runner</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"queued"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="ow">not</span> <span class="n">job</span><span class="p">[</span><span class="s2">"claimed_by"</span><span class="p">]</span>
+            <span class="ow">and</span> <span class="n">last</span> <span class="o">==</span> <span class="n">runner</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_reportable</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">runner</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
         <span class="n">job</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_job</span><span class="p">(</span><span class="nb">id</span><span class="p">)</span>
@@ -755,12 +817,16 @@
 
 <div class="viewcode-block" id="RunnerQueue.progress">
 <a class="viewcode-back" href="../../_autosummary/enlace_runner.queue.html#enlace_runner.RunnerQueue.progress">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">runner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">runner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fraction</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Post what the runner is doing now (a short text, an optional 0..1 fraction)."""</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_locked</span><span class="p">():</span>
             <span class="n">job</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mine</span><span class="p">(</span><span class="nb">id</span><span class="p">,</span> <span class="n">runner</span><span class="p">)</span>
             <span class="n">now</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">progress</span><span class="o">=</span><span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">,</span> <span class="s2">"fraction"</span><span class="p">:</span> <span class="n">fraction</span><span class="p">,</span> <span class="s2">"ts"</span><span class="p">:</span> <span class="n">now</span><span class="p">},</span> <span class="n">updated_ts</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">progress</span><span class="o">=</span><span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">,</span> <span class="s2">"fraction"</span><span class="p">:</span> <span class="n">fraction</span><span class="p">,</span> <span class="s2">"ts"</span><span class="p">:</span> <span class="n">now</span><span class="p">},</span> <span class="n">updated_ts</span><span class="o">=</span><span class="n">now</span>
+            <span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span></div>
 
 
@@ -812,7 +878,13 @@
             <span class="k">if</span> <span class="n">job</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"done"</span> <span class="ow">and</span> <span class="n">last</span> <span class="o">==</span> <span class="n">runner</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">job</span>
             <span class="n">job</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reportable</span><span class="p">(</span><span class="nb">id</span><span class="p">,</span> <span class="n">runner</span><span class="p">)</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"done"</span><span class="p">,</span> <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">result</span><span class="o">=</span><span class="n">result</span> <span class="ow">or</span> <span class="p">{},</span> <span class="n">error</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">updated_ts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">())</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"done"</span><span class="p">,</span>
+                <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                <span class="n">result</span><span class="o">=</span><span class="n">result</span> <span class="ow">or</span> <span class="p">{},</span>
+                <span class="n">error</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                <span class="n">updated_ts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">(),</span>
+            <span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span></div>
 
 
@@ -824,7 +896,12 @@
 <span class="sd">        out again to fail the same way."""</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_locked</span><span class="p">():</span>
             <span class="n">job</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reportable</span><span class="p">(</span><span class="nb">id</span><span class="p">,</span> <span class="n">runner</span><span class="p">)</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">status</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span> <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="n">error</span> <span class="ow">or</span> <span class="s2">"the runner failed"</span><span class="p">,</span> <span class="n">updated_ts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">())</span>
+            <span class="n">job</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                <span class="n">status</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span>
+                <span class="n">claimed_by</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+                <span class="n">error</span><span class="o">=</span><span class="n">error</span> <span class="ow">or</span> <span class="s2">"the runner failed"</span><span class="p">,</span>
+                <span class="n">updated_ts</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">(),</span>
+            <span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_save</span><span class="p">(</span><span class="n">job</span><span class="p">)</span></div>
 </div>
 
@@ -856,7 +933,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=f539c95a"></script>
+</div><script src="../../_static/documentation_options.js?v=d58853b1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

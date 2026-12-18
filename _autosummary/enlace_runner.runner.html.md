@@ -65,7 +65,13 @@ What a handler gets besides the job: files, progress, outputs, cancellation.
 
 #### cancelled()
 
-Whether the job was cancelled, or taken back from this runner.
+Whether the handler should stop: the job was cancelled, given to another
+runner, or taken back for running too long or being dropped.
+
+A job taken back only because this runner went silent is not a cancel while
+nobody else holds it: the silence may be the server’s own (a restart answering
+502 for a minute), and the queue still takes this runner’s late report. A server
+that is away (an error, a 5xx) is never read as a cancel either.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)

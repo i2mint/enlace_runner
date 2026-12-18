@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-16 20:29 UTC** from commit a9c75e8 on branch main, for **enlace_runner 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-18 17:15 UTC** from commit 18fc00e on branch main, for **enlace_runner 0.0.2** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install enlace_runner` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a9c75e88a016fd87ab82f6e7e8f2ee82c234c3bf |
+| Commit              | 18fc00eb8352916dc0ce789be3d3c3e09d32016b |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/enlace_runner                                                          |
-| Run          | 49897242757                                                                   |
+| Run          | 50346873604                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | a9c75e88a016fd87ab82f6e7e8f2ee82c234c3bf (in the history of the built commit) |
+| Event commit | 18fc00eb8352916dc0ce789be3d3c3e09d32016b (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.2, newer than the documented version (0.0.1).
+Latest release: 0.0.2, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/enlace_runner && cd enlace_runner
-git checkout a9c75e88a016fd87ab82f6e7e8f2ee82c234c3bf
+git checkout 18fc00eb8352916dc0ce789be3d3c3e09d32016b
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

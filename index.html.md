@@ -1,6 +1,6 @@
 # enlace_runner
 
-A job queue for work that has to happen on another machine, one with the models, the GPU or the memory, and no open port. The server keeps file-locked JSON job records; a runner on the other machine pulls jobs through a token-checked HTTP door, heartbeats while it works, and posts progress, named output files and a JSON result back. Stale claims are taken back, jobs time out, and a late report from a runner that lost its claim is still accepted while nobody else holds the job.
+A job queue for work that has to happen on another machine, one with the models, the GPU or the memory, and no open port. The server keeps file-locked JSON job records; a runner on the other machine pulls jobs through a token-checked HTTP door, heartbeats while it works, and posts progress, named output files and a JSON result back. Stale claims are taken back, jobs time out, and a late report from a runner that lost its claim is still accepted while nobody else holds the job. A job taken back only because its runner went silent (perhaps the server itself was restarting and answered 502) is not a cancel: `ctx.cancelled()` stays false and the runner finishes it; the record says why it was taken back in `taken_back_for` (`silent`, `too_long` or `dropped`).
 
 Extracted from a private app. The queue core is standard library only; the door and the runner are extras.
 
@@ -15,12 +15,12 @@ pip install "enlace_runner[runner]"  # + the runner (requests)
 ```python
 from enlace_runner import RunnerQueue
 
-queue = RunnerQueue("/var/data/myapp/jobs")        # a folder; the lock is <folder>.lock
+queue = RunnerQueue("/var/data/myapp/jobs")  # a folder; the lock is <folder>.lock
 job = queue.enqueue("echo", {"loud": True}, inputs={"text": b"hello"})
-queue.online("echo")                               # is some runner serving this kind?
-queue.state(job["id"])                             # queued -> claimed -> done | error | cancelled
-queue.output(job["id"], "out")                     # a named output blob, once done
-queue.release(job["id"])                           # forget the record and its blobs
+queue.online("echo")  # is some runner serving this kind?
+queue.state(job["id"])  # queued -> claimed -> done | error | cancelled
+queue.output(job["id"], "out")  # a named output blob, once done
+queue.release(job["id"])  # forget the record and its blobs
 ```
 
 ## The door: what the runner talks to
@@ -28,7 +28,9 @@ queue.release(job["id"])                           # forget the record and its b
 ```python
 from enlace_runner.door import mk_door_app
 
-app = mk_door_app(lambda: RunnerQueue("/var/data/myapp/jobs"), token_env="MYAPP_RUNNER_TOKEN")
+app = mk_door_app(
+    lambda: RunnerQueue("/var/data/myapp/jobs"), token_env="MYAPP_RUNNER_TOKEN"
+)
 ```
 
 Every request needs `Authorization: Bearer <value of $MYAPP_RUNNER_TOKEN>`, checked before any body is read; with no token configured everything answers 401. `mk_router(queue_factory)` gives the routes without the check, to mount under your own.
@@ -38,10 +40,12 @@ Every request needs `Authorization: Bearer <value of $MYAPP_RUNNER_TOKEN>`, chec
 ```python
 from enlace_runner.runner import Runner
 
+
 def echo(job, ctx):
     ctx.progress("shouting", 0.5)
     ctx.put_output("out", ctx.input_path("text").read_bytes().upper())
-    return {"ok": True}                            # becomes the job's `result`
+    return {"ok": True}  # becomes the job's `result`
+
 
 Runner("https://example.org/api/door", token, {"echo": echo}).serve()
 ```

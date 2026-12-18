@@ -1,10 +1,10 @@
-> built 2026-12-16 20:29 UTC from a9c75e8 (main) · enlace_runner 0.0.1. Details: build_info.json
+> built 2026-12-18 17:15 UTC from 18fc00e (main) · enlace_runner 0.0.2. Details: build_info.json
 
 # index.html.md
 
 # enlace_runner
 
-A job queue for work that has to happen on another machine, one with the models, the GPU or the memory, and no open port. The server keeps file-locked JSON job records; a runner on the other machine pulls jobs through a token-checked HTTP door, heartbeats while it works, and posts progress, named output files and a JSON result back. Stale claims are taken back, jobs time out, and a late report from a runner that lost its claim is still accepted while nobody else holds the job.
+A job queue for work that has to happen on another machine, one with the models, the GPU or the memory, and no open port. The server keeps file-locked JSON job records; a runner on the other machine pulls jobs through a token-checked HTTP door, heartbeats while it works, and posts progress, named output files and a JSON result back. Stale claims are taken back, jobs time out, and a late report from a runner that lost its claim is still accepted while nobody else holds the job. A job taken back only because its runner went silent (perhaps the server itself was restarting and answered 502) is not a cancel: `ctx.cancelled()` stays false and the runner finishes it; the record says why it was taken back in `taken_back_for` (`silent`, `too_long` or `dropped`).
 
 Extracted from a private app. The queue core is standard library only; the door and the runner are extras.
 
@@ -19,12 +19,12 @@ pip install "enlace_runner[runner]"  # + the runner (requests)
 ```python
 from enlace_runner import RunnerQueue
 
-queue = RunnerQueue("/var/data/myapp/jobs")        # a folder; the lock is <folder>.lock
+queue = RunnerQueue("/var/data/myapp/jobs")  # a folder; the lock is <folder>.lock
 job = queue.enqueue("echo", {"loud": True}, inputs={"text": b"hello"})
-queue.online("echo")                               # is some runner serving this kind?
-queue.state(job["id"])                             # queued -> claimed -> done | error | cancelled
-queue.output(job["id"], "out")                     # a named output blob, once done
-queue.release(job["id"])                           # forget the record and its blobs
+queue.online("echo")  # is some runner serving this kind?
+queue.state(job["id"])  # queued -> claimed -> done | error | cancelled
+queue.output(job["id"], "out")  # a named output blob, once done
+queue.release(job["id"])  # forget the record and its blobs
 ```
 
 ## The door: what the runner talks to
@@ -32,7 +32,9 @@ queue.release(job["id"])                           # forget the record and its b
 ```python
 from enlace_runner.door import mk_door_app
 
-app = mk_door_app(lambda: RunnerQueue("/var/data/myapp/jobs"), token_env="MYAPP_RUNNER_TOKEN")
+app = mk_door_app(
+    lambda: RunnerQueue("/var/data/myapp/jobs"), token_env="MYAPP_RUNNER_TOKEN"
+)
 ```
 
 Every request needs `Authorization: Bearer <value of $MYAPP_RUNNER_TOKEN>`, checked before any body is read; with no token configured everything answers 401. `mk_router(queue_factory)` gives the routes without the check, to mount under your own.
@@ -42,10 +44,12 @@ Every request needs `Authorization: Bearer <value of $MYAPP_RUNNER_TOKEN>`, chec
 ```python
 from enlace_runner.runner import Runner
 
+
 def echo(job, ctx):
     ctx.progress("shouting", 0.5)
     ctx.put_output("out", ctx.input_path("text").read_bytes().upper())
-    return {"ok": True}                            # becomes the job's `result`
+    return {"ok": True}  # becomes the job's `result`
+
 
 Runner("https://example.org/api/door", token, {"echo": echo}).serve()
 ```
@@ -626,7 +630,13 @@ What a handler gets besides the job: files, progress, outputs, cancellation.
 
 #### cancelled()
 
-Whether the job was cancelled, or taken back from this runner.
+Whether the handler should stop: the job was cancelled, given to another
+runner, or taken back for running too long or being dropped.
+
+A job taken back only because this runner went silent is not a cancel while
+nobody else holds it: the silence may be the server’s own (a restart answering
+502 for a minute), and the queue still takes this runner’s late report. A server
+that is away (an error, a 5xx) is never read as a cancel either.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
@@ -755,18 +765,16 @@ The token from `$env`, else from the file `token_file`; `SystemExit` if neither.
 
 # About this build
 
-This documentation was built on **2026-12-16 20:29 UTC** from commit a9c75e8 on branch main, for **enlace_runner 0.0.1** (from pyproject.toml).
+This documentation was built on **2026-12-18 17:15 UTC** from commit 18fc00e on branch main, for **enlace_runner 0.0.2** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install enlace_runner` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a9c75e88a016fd87ab82f6e7e8f2ee82c234c3bf |
+| Commit              | 18fc00eb8352916dc0ce789be3d3c3e09d32016b |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -777,9 +785,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/enlace_runner                                                          |
-| Run          | 49897242757                                                                   |
+| Run          | 50346873604                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | a9c75e88a016fd87ab82f6e7e8f2ee82c234c3bf (in the history of the built commit) |
+| Event commit | 18fc00eb8352916dc0ce789be3d3c3e09d32016b (in the history of the built commit) |
 
 ## Tools
 
@@ -804,13 +812,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.2, newer than the documented version (0.0.1).
+Latest release: 0.0.2, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/enlace_runner && cd enlace_runner
-git checkout a9c75e88a016fd87ab82f6e7e8f2ee82c234c3bf
+git checkout 18fc00eb8352916dc0ce789be3d3c3e09d32016b
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
