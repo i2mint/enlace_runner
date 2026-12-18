@@ -9,7 +9,7 @@
 - [enlace_runner](_autosummary/enlace_runner.html.md): A job queue for work done on machines that have no open port.
 - [enlace_runner.queue](_autosummary/enlace_runner.queue.html.md): The job queue between an app and runners on other machines.
 - [enlace_runner.runner](_autosummary/enlace_runner.runner.html.md): The runner: a process on a machine that can do the work, pulling jobs through the door.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-18 17:15 UTC from commit 18fc00e on branch main, for enlace&#95;...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-18 18:48 UTC from commit b74094e on branch main, for enlace&#95;...
 
 ## Optional
 

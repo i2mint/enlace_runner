@@ -107,7 +107,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 The job is not claimed by this runner (it was taken back, or settled).
 
-### *class* enlace_runner.queue.RunnerQueue(store, \*, clock=<built-in function time>, fresh_after=60.0, max_attempts=2, max_run=2700.0, max_wait=43200.0, lock_path=None)
+### *class* enlace_runner.queue.RunnerQueue(store, \*, clock=<built-in function time>, fresh_after=60.0, max_attempts=2, max_run=2700.0, max_wait=43200.0, lock_path=None, awake_since=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -122,6 +122,11 @@ Jobs for runners, over a local folder.
   * **max_wait** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Seconds a job may wait unclaimed before it fails.
   * **lock_path** – The lock file (default `<folder>.lock`). With a mapping and no
     `lock_path` the lock is in-process only.
+  * **awake_since** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – When this server started listening (default: when the queue is
+    made, so make it once per process). Silence is counted from no earlier than
+    this: while the server itself was down (a deploy, a restart) its runners
+    could not reach it, so a runner gets a full `fresh_after` after a restart
+    to check in before its job is taken back.
 
 #### cancel(id)
 

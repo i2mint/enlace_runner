@@ -1,10 +1,10 @@
-> built 2026-12-18 17:15 UTC from 18fc00e (main) · enlace_runner 0.0.2. Details: build_info.json
+> built 2026-12-18 18:48 UTC from b74094e (main) · enlace_runner 0.0.3. Details: build_info.json
 
 # index.html.md
 
 # enlace_runner
 
-A job queue for work that has to happen on another machine, one with the models, the GPU or the memory, and no open port. The server keeps file-locked JSON job records; a runner on the other machine pulls jobs through a token-checked HTTP door, heartbeats while it works, and posts progress, named output files and a JSON result back. Stale claims are taken back, jobs time out, and a late report from a runner that lost its claim is still accepted while nobody else holds the job. A job taken back only because its runner went silent (perhaps the server itself was restarting and answered 502) is not a cancel: `ctx.cancelled()` stays false and the runner finishes it; the record says why it was taken back in `taken_back_for` (`silent`, `too_long` or `dropped`).
+A job queue for work that has to happen on another machine, one with the models, the GPU or the memory, and no open port. The server keeps file-locked JSON job records; a runner on the other machine pulls jobs through a token-checked HTTP door, heartbeats while it works, and posts progress, named output files and a JSON result back. Stale claims are taken back, jobs time out, and a late report from a runner that lost its claim is still accepted while nobody else holds the job. A job taken back only because its runner went silent (perhaps the server itself was restarting and answered 502) is not a cancel: `ctx.cancelled()` stays false and the runner finishes it; the record says why it was taken back in `taken_back_for` (`silent`, `too_long` or `dropped`). Silence is counted only while the server is up: a queue counts from no earlier than when it was made (`awake_since`), so make it once per process and a restarted server gives its runners a full `fresh_after` to check in.
 
 Extracted from a private app. The queue core is standard library only; the door and the runner are extras.
 
@@ -110,7 +110,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 The job is not claimed by this runner (it was taken back, or settled).
 
-### *class* enlace_runner.RunnerQueue(store, \*, clock=<built-in function time>, fresh_after=60.0, max_attempts=2, max_run=2700.0, max_wait=43200.0, lock_path=None)
+### *class* enlace_runner.RunnerQueue(store, \*, clock=<built-in function time>, fresh_after=60.0, max_attempts=2, max_run=2700.0, max_wait=43200.0, lock_path=None, awake_since=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -125,6 +125,11 @@ Jobs for runners, over a local folder.
   * **max_wait** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Seconds a job may wait unclaimed before it fails.
   * **lock_path** – The lock file (default `<folder>.lock`). With a mapping and no
     `lock_path` the lock is in-process only.
+  * **awake_since** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – When this server started listening (default: when the queue is
+    made, so make it once per process). Silence is counted from no earlier than
+    this: while the server itself was down (a deploy, a restart) its runners
+    could not reach it, so a runner gets a full `fresh_after` after a restart
+    to check in before its job is taken back.
 
 #### cancel(id)
 
@@ -388,7 +393,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 The job is not claimed by this runner (it was taken back, or settled).
 
-### *class* enlace_runner.queue.RunnerQueue(store, \*, clock=<built-in function time>, fresh_after=60.0, max_attempts=2, max_run=2700.0, max_wait=43200.0, lock_path=None)
+### *class* enlace_runner.queue.RunnerQueue(store, \*, clock=<built-in function time>, fresh_after=60.0, max_attempts=2, max_run=2700.0, max_wait=43200.0, lock_path=None, awake_since=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -403,6 +408,11 @@ Jobs for runners, over a local folder.
   * **max_wait** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Seconds a job may wait unclaimed before it fails.
   * **lock_path** – The lock file (default `<folder>.lock`). With a mapping and no
     `lock_path` the lock is in-process only.
+  * **awake_since** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – When this server started listening (default: when the queue is
+    made, so make it once per process). Silence is counted from no earlier than
+    this: while the server itself was down (a deploy, a restart) its runners
+    could not reach it, so a runner gets a full `fresh_after` after a restart
+    to check in before its job is taken back.
 
 #### cancel(id)
 
@@ -765,7 +775,7 @@ The token from `$env`, else from the file `token_file`; `SystemExit` if neither.
 
 # About this build
 
-This documentation was built on **2026-12-18 17:15 UTC** from commit 18fc00e on branch main, for **enlace_runner 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-18 18:48 UTC** from commit b74094e on branch main, for **enlace_runner 0.0.3** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -774,7 +784,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 18fc00eb8352916dc0ce789be3d3c3e09d32016b |
+| Commit              | b74094e89075898ea97913ab177dd6abe2d42dc9 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -785,9 +795,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/enlace_runner                                                          |
-| Run          | 50346873604                                                                   |
+| Run          | 50364138514                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 18fc00eb8352916dc0ce789be3d3c3e09d32016b (in the history of the built commit) |
+| Event commit | b74094e89075898ea97913ab177dd6abe2d42dc9 (in the history of the built commit) |
 
 ## Tools
 
@@ -812,13 +822,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.2, the same as the documented version.
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/enlace_runner && cd enlace_runner
-git checkout 18fc00eb8352916dc0ce789be3d3c3e09d32016b
+git checkout b74094e89075898ea97913ab177dd6abe2d42dc9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

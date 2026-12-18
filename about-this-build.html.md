@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-18 17:15 UTC** from commit 18fc00e on branch main, for **enlace_runner 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-18 18:48 UTC** from commit b74094e on branch main, for **enlace_runner 0.0.3** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 18fc00eb8352916dc0ce789be3d3c3e09d32016b |
+| Commit              | b74094e89075898ea97913ab177dd6abe2d42dc9 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/enlace_runner                                                          |
-| Run          | 50346873604                                                                   |
+| Run          | 50364138514                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 18fc00eb8352916dc0ce789be3d3c3e09d32016b (in the history of the built commit) |
+| Event commit | b74094e89075898ea97913ab177dd6abe2d42dc9 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.2, the same as the documented version.
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/enlace_runner && cd enlace_runner
-git checkout 18fc00eb8352916dc0ce789be3d3c3e09d32016b
+git checkout b74094e89075898ea97913ab177dd6abe2d42dc9
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

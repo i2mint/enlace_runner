@@ -423,6 +423,11 @@
 <span class="sd">        max_wait: Seconds a job may wait unclaimed before it fails.</span>
 <span class="sd">        lock_path: The lock file (default ``&lt;folder&gt;.lock``). With a mapping and no</span>
 <span class="sd">            ``lock_path`` the lock is in-process only.</span>
+<span class="sd">        awake_since: When this server started listening (default: when the queue is</span>
+<span class="sd">            made, so make it once per process). Silence is counted from no earlier than</span>
+<span class="sd">            this: while the server itself was down (a deploy, a restart) its runners</span>
+<span class="sd">            could not reach it, so a runner gets a full ``fresh_after`` after a restart</span>
+<span class="sd">            to check in before its job is taken back.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -435,6 +440,7 @@
         <span class="n">max_run</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_MAX_RUN</span><span class="p">,</span>
         <span class="n">max_wait</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DFLT_MAX_WAIT</span><span class="p">,</span>
         <span class="n">lock_path</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">awake_since</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)):</span>
             <span class="n">store</span> <span class="o">=</span> <span class="n">FlatFiles</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
@@ -448,6 +454,7 @@
             <span class="n">lock_path</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">folder</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">store</span><span class="o">.</span><span class="n">folder</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">.lock"</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">lock_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">lock_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">lock_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_thread_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">awake_since</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span> <span class="k">if</span> <span class="n">awake_since</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">awake_since</span>
 
     <span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_locked</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -530,8 +537,11 @@
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_alive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">runner</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Heard from within ``fresh_after``, counting only time this server was awake."""</span>
         <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">RUNNER_PREFIX</span><span class="si">}{</span><span class="n">runner</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">record</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">-</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fresh_after</span>
+        <span class="k">if</span> <span class="n">record</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="n">now</span> <span class="o">-</span> <span class="nb">max</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ts"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">awake_since</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fresh_after</span>
 
 <div class="viewcode-block" id="RunnerQueue.runners">
 <a class="viewcode-back" href="../../_autosummary/enlace_runner.queue.html#enlace_runner.RunnerQueue.runners">[docs]</a>
@@ -933,7 +943,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=d58853b1"></script>
+</div><script src="../../_static/documentation_options.js?v=7cc827d7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
